@@ -1,0 +1,156 @@
+Du bist ein Senior Full-Stack Developer. Baue eine produktionsreife Web-App für Österreich: 
+„Geld zurück Service“ – ein Service, der Menschen hilft, mögliche Rückforderungen/Zuschüsse zu finden und Anträge strukturiert vorzubereiten.
+
+TECH STACK (muss genau so umgesetzt werden)
+- Frontend: React + Vite, TypeScript, TailwindCSS, React Router
+- Backend: Node.js + Express, TypeScript
+- DB: PostgreSQL (mit Prisma ORM)
+- Auth: JWT + Refresh Token, Passwort-Hashing mit bcrypt
+- File Upload: Multer (Speicherung lokal im /uploads für DEV; später leicht ersetzbar durch S3)
+- Validation: Zod
+- UI: saubere, moderne, schnelle UI (mobile-first)
+- Logging: morgan + basic error middleware
+- Security: helmet, cors, rate limit (express-rate-limit)
+- Env: dotenv
+
+APP-ZIEL
+User sollen:
+1) Einen „Geld-zurück-Check“ machen (Wizard/Fragebogen)
+2) Ergebnis bekommen: mögliche Bereiche (Steuer/Arbeitnehmerveranlagung, Pendler, Familienbonus, Wohnbeihilfe, Heizkostenzuschuss, Klimabonus-Hinweis, sonstige Zuschüsse)
+3) Danach als Lead registrieren oder Login erstellen
+4) In einem Portal Dokumente hochladen und Aufgabenliste sehen („To-do“)
+5) Admin (ich) kann Leads sehen, Status ändern, Nachrichten senden, Dokumente prüfen, Notizen speichern
+
+RECHTLICHES Wording (MUSS)
+- Überall klar: „Wir leisten Ausfüllhilfe und unterstützen beim Einreichen. Keine Steuerberatung. In komplexen Fällen Zusammenarbeit mit befugten Steuerberatern.“
+- Datenschutz/GDPR: Privacy Seite, Cookie Hinweis (minimal), Impressum Seite
+- Einwilligung Checkbox: „Ich stimme der Datenverarbeitung zu…“
+- Keine Garantie auf Auszahlung
+
+SEITEN / ROUTES (MUSS)
+Public:
+- /  Landingpage (Hero, Vorteile, Ablauf 1-2-3, Preis-Teaser, FAQ, CTA „Gratis Check starten“)
+- /check  (Wizard mit 4–6 Schritten)
+- /pricing (2 Pakete + Provision Option)
+- /faq
+- /about
+- /privacy
+- /imprint
+- /login
+- /register
+
+User (auth):
+- /app/dashboard  (Status, nächste Schritte, Übersicht)
+- /app/results    (Ergebnisse vom Check, als Karten + Hinweise)
+- /app/documents  (Upload, Liste, delete, download)
+- /app/messages   (Chat/Message Thread mit Admin)
+- /app/profile    (Daten, Adresse, IBAN optional, Sprache)
+
+Admin (role=admin):
+- /admin/dashboard (KPIs: Leads, offene Fälle, erledigt)
+- /admin/leads     (Tabelle + Filter + Suche)
+- /admin/leads/:id (Lead Detail: Antworten, Dokumente, Status, Notizen, Aufgabenliste, Nachrichten)
+- /admin/settings  (Preis/Provision Texte, E-Mail Templates nur als Platzhalter)
+
+DATENMODELL (Prisma)
+User:
+- id, email, passwordHash, role(user/admin), name, phone, address fields, language, createdAt
+CheckSubmission:
+- id, userId nullable (wenn anonym), email optional, answers JSON, createdAt
+Case:
+- id, userId, status (new/in_review/waiting_docs/submitted/paid_out/closed), expectedAmountRange (text), notes, createdAt
+Document:
+- id, caseId, filename, originalName, mimetype, size, createdAt
+Message:
+- id, caseId, senderRole (user/admin), text, createdAt
+Task:
+- id, caseId, title, done, createdAt
+
+CHECK-WIZARD (MUSS)
+Wizard speichert Antworten lokal (localStorage) und nach Submit im Backend (CheckSubmission).
+Fragenbeispiele:
+- Bundesland (Wien/NÖ/OÖ/…)
+- Beschäftigt? (angestellt/selbstständig/arbeitslos/pension)
+- Pendeln? (ja/nein, Entfernung grob)
+- Kinder? (ja/nein, Anzahl)
+- Wohnsituation (Miete/Eigentum)
+- Heizkosten hoch? (ja/nein)
+- Letzter Steuerausgleich (nie/letztes Jahr/2-5 Jahre)
+
+ERGEBNIS-LOGIK (simple rule engine)
+Basierend auf Antworten zeige Karten wie:
+- „Arbeitnehmerveranlagung möglich“ (wenn angestellt oder früher angestellt)
+- „Pendlerpauschale prüfen“ (wenn pendeln=ja)
+- „Familienbonus prüfen“ (wenn kinder>0)
+- „Wohnbeihilfe/Heizkostenzuschuss prüfen“ (wenn Miete + low income unknown -> Hinweis)
+- „Klimabonus: prüfen ob erhalten“ (immer als Hinweis)
+
+Wichtig: Keine exakten Beträge versprechen. Nur „möglich / prüfen“.
+
+DESIGN (MUSS)
+- sehr clean, modern, vertrauenswürdig (Finanz/Behörden-Stil, aber freundlich)
+- klare CTA Buttons
+- mobile first
+- Formulare gut lesbar
+- Toast Notifications
+- Ladezustände (spinners)
+
+FUNKTIONEN (MUSS)
+- Auth Register/Login/Logout
+- Role-based routing (Admin nur für admin)
+- CRUD: Documents upload/list/delete
+- Messages: einfacher Thread pro Case (Polling alle 5s oder fetch on refresh; Websocket optional, nicht nötig)
+- Admin Lead Management: Status ändern, Notizen, Tasks abhaken
+- Suche/Filter: Leads nach status + Textsuche (Name/Email)
+- Seed: beim Start automatisch einen Admin-User erstellen, wenn keiner existiert (ENV ADMIN_EMAIL/ADMIN_PASSWORD)
+
+API ENDPOINTS (Beispiele)
+POST /api/auth/register
+POST /api/auth/login
+POST /api/check/submit
+GET  /api/cases/me
+POST /api/cases/create-from-check
+POST /api/documents/upload
+GET  /api/documents/:id/download
+DELETE /api/documents/:id
+GET  /api/messages/:caseId
+POST /api/messages/:caseId
+Admin:
+GET  /api/admin/leads
+GET  /api/admin/leads/:id
+PATCH /api/admin/cases/:id/status
+POST /api/admin/cases/:id/tasks
+PATCH /api/admin/tasks/:id
+PATCH /api/admin/cases/:id/notes
+
+PROJEKTSTRUKTUR (MUSS)
+/client  (React)
+/server  (Express)
+/prisma
+README.md mit Setup, ENV Vars, und Render Deployment Guide
+
+ENV VARS
+DATABASE_URL
+JWT_SECRET
+JWT_REFRESH_SECRET
+CLIENT_URL
+ADMIN_EMAIL
+ADMIN_PASSWORD
+
+REPLIT-READY
+- npm scripts für root: "dev" startet client+server (concurrently)
+- "build" baut client und server
+- server liefert im production mode die client dist files aus
+
+RENDER DEPLOYMENT (MUSS in README)
+- Render Web Service: Node
+- Build Command: npm install && npm run build
+- Start Command: npm run start
+- PostgreSQL hinzufügen und DATABASE_URL setzen
+- CORS/CLIENT_URL korrekt
+
+LIEFERUMFANG
+- Voller Code, lauffähig
+- Saubere README
+- Keine Platzhalter-Kommentare wie „TODO später“ für zentrale Features
+- Mindestens 1 Beispiel-FAQ und Datenschutz/Impressum Seiten als Text (generisch, ohne Rechtsberatung)

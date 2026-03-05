@@ -1,0 +1,102 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'DM Sans', sans-serif;
+    --font-display: 'Outfit', sans-serif;
+
+    /* MoneyCheck24 Brand Colors */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 221 83% 33%; /* Deep Blue from Logo */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 142 76% 36%; /* Vibrant Green from Logo */
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 160 20% 85%;
+    --input: 160 20% 85%;
+    --ring: 164 86% 16%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 160 50% 5%;
+    --foreground: 160 20% 95%;
+
+    --card: 160 50% 7%;
+    --card-foreground: 160 20% 95%;
+
+    --popover: 160 50% 7%;
+    --popover-foreground: 160 20% 95%;
+
+    --primary: 142 71% 45%;
+    --primary-foreground: 160 50% 5%;
+
+    --secondary: 160 30% 15%;
+    --secondary-foreground: 160 20% 95%;
+
+    --muted: 160 30% 15%;
+    --muted-foreground: 160 20% 60%;
+
+    --accent: 142 71% 45%;
+    --accent-foreground: 160 50% 5%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 160 20% 95%;
+
+    --border: 160 30% 15%;
+    --input: 160 30% 15%;
+    --ring: 142 71% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    @apply font-bold tracking-tight text-primary dark:text-primary-foreground;
+  }
+}
+
+/* Custom Utilities for Premium Feel */
+@layer utilities {
+  .glass-effect {
+    @apply bg-white/70 dark:bg-black/50 backdrop-blur-lg border border-white/20 dark:border-white/10 shadow-xl;
+  }
+  
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
+  }
+}
